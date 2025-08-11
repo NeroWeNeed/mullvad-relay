@@ -1,0 +1,15 @@
+{
+  "version": "7.14.0",
+  "generatorName": "rust",
+  "inputSpec": "https://api.mullvad.net/static/openapi/app-api.yaml",
+  "validateSpec": false,
+  "outputDir": "./.generated/crates/mullvad-client",
+  "packageName": "mullvad-client",
+  "additionalProperties": {
+    "avoidBoxedModels": true,
+    "bestFitInt": true,
+    "preferUnsignedInt": true,
+    "packageName": "mullvad-client",
+    "library": "hyper"
+  }
+}

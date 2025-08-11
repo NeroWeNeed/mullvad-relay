@@ -1,0 +1,25 @@
+[package]
+name = "mullvad-relay-api"
+version.workspace = true
+authors.workspace = true
+description.workspace = true
+readme.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+mullvad-client = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread","signal"] }
+serde = { workspace = true, features = ["derive"] }
+hyper = { workspace = true, features = ["client"] }
+hyper-util = { workspace = true, features = ["client","client-legacy","http2"] }
+hyper-tls = { workspace = true }
+rand = { workspace = true, features = ["alloc"] }
+thiserror = { workspace = true }
+rand_chacha = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
