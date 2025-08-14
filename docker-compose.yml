@@ -1,0 +1,9 @@
+services:
+  watchtower:
+    restart: unless-stopped
+    container_name: mullvad-relay 
+    build:
+      context: ./
+    ports:
+      - 3000:3000
+
