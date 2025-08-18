@@ -7,9 +7,11 @@ use crate::error::InvalidRelayError;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WireguardPeer<'a, AllowedIps> {
     pub public_key: Cow<'a, str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub preshared_key: Option<Cow<'a, str>>,
     pub allowed_ips: AllowedIps,
     pub endpoint: Cow<'a, str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub persistent_keepalive: Option<Duration>,
 }
 impl<'a, AllowedIps> WireguardPeer<'a, AllowedIps>

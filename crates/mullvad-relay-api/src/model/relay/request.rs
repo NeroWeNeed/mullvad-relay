@@ -14,7 +14,6 @@ pub struct RelayRequest<'a> {
     pub owned: Option<bool>,
     pub daita: Option<bool>,
     pub providers: Option<Filter<Cow<'a, [Cow<'a, str>]>>>,
-    pub format: Option<OutputFormat>,
     pub allowed_ips: Option<Cow<'a, [Cow<'a, str>]>>,
     pub preshared_key: Option<Cow<'a, str>>,
     #[serde(default, deserialize_with = "crate::model::seconds_optional")]

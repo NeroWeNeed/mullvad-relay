@@ -47,37 +47,33 @@ pub async fn handle<Client: DefaultApi>(
         .clone();
 
     if let Some(allowed_ips) = &request.allowed_ips {
-        resolve(
-            request.format.unwrap_or_default(),
-            WireguardPeer::from_relay(
-                relay
-                    .public_key
-                    .as_ref()
-                    .ok_or(super::Error::MissingPublicKey)?,
-                request
-                    .resolve_endpoint(&relay)
-                    .ok_or(super::Error::MissingEndpoint)?,
-                request.preshared_key,
-                allowed_ips.as_ref(),
-                request.persistent_keepalive,
-            )?,
-        )
+        Ok(Json(WireguardPeer::from_relay(
+            relay
+                .public_key
+                .as_ref()
+                .ok_or(super::Error::MissingPublicKey)?,
+            request
+                .resolve_endpoint(&relay)
+                .ok_or(super::Error::MissingEndpoint)?,
+            request.preshared_key,
+            allowed_ips.as_ref(),
+            request.persistent_keepalive,
+        )?)
+        .into_response())
     } else {
-        resolve(
-            request.format.unwrap_or_default(),
-            WireguardPeer::from_relay(
-                relay
-                    .public_key
-                    .as_ref()
-                    .ok_or(super::Error::MissingPublicKey)?,
-                request
-                    .resolve_endpoint(&relay)
-                    .ok_or(super::Error::MissingEndpoint)?,
-                request.preshared_key,
-                ["0.0.0.0", "::/0"],
-                request.persistent_keepalive,
-            )?,
-        )
+        Ok(Json(WireguardPeer::from_relay(
+            relay
+                .public_key
+                .as_ref()
+                .ok_or(super::Error::MissingPublicKey)?,
+            request
+                .resolve_endpoint(&relay)
+                .ok_or(super::Error::MissingEndpoint)?,
+            request.preshared_key,
+            ["0.0.0.0", "::/0"],
+            request.persistent_keepalive,
+        )?)
+        .into_response())
     }
 }
 
