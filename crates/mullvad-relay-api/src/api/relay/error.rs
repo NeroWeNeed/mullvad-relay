@@ -6,6 +6,8 @@ pub enum Error {
     MissingEndpoint,
     #[error("missing relay public key")]
     MissingPublicKey,
+    #[error(transparent)]
+    Rng(#[from] rand::distr::uniform::Error),
 }
 
 impl From<Error> for StatusCode {

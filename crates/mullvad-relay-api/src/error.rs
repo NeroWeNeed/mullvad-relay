@@ -28,6 +28,8 @@ pub enum Error {
     WeightError(#[from] WeightError),
     #[error(transparent)]
     ApiEndpointRelay(#[from] api::relay::Error),
+    #[error("port is out of range: {0}")]
+    PortOutOfRange(u16),
 }
 impl From<mullvad_client::apis::Error> for Error {
     fn from(value: mullvad_client::apis::Error) -> Self {

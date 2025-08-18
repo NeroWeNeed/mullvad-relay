@@ -3,7 +3,7 @@ use std::{borrow::Cow, time::Duration};
 use mullvad_client::models::WireGuardRelay;
 use serde::{Deserialize, Serialize};
 
-use crate::model::{Filter, LocationFilter, OutputFormat, PeerIpResolution};
+use crate::model::{Filter, LocationFilter, PeerIpResolution};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RelayRequest<'a> {
@@ -19,6 +19,7 @@ pub struct RelayRequest<'a> {
     #[serde(default, deserialize_with = "crate::model::seconds_optional")]
     pub persistent_keepalive: Option<Duration>,
     pub ip_resolution: Option<PeerIpResolution>,
+    pub port: Option<u16>,
 }
 impl<'a> RelayRequest<'a> {
     pub fn resolve_endpoint<'b>(&self, relay: &'b WireGuardRelay) -> Option<&'b String> {
