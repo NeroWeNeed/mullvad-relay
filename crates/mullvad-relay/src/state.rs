@@ -18,7 +18,6 @@ impl AppState<DefaultApiClient<HttpsConnector<HttpConnector>>> {
             Client::builder(TokioExecutor::new())
                 .pool_timer(TokioTimer::new())
                 .pool_idle_timeout(Duration::from_secs(30))
-                .http2_only(true)
                 .build::<_, String>(HttpsConnector::new()),
         );
         configuration.base_path = "https://api.mullvad.net/app".into();

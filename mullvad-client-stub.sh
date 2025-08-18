@@ -1,1 +1,1 @@
-openapi-generator-cli generate --config ./mullvad-relay/openapi-mullvad-client.json
+openapi-generator-cli generate --config ./openapi-mullvad-client.json
