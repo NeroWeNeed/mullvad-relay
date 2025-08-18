@@ -7,7 +7,7 @@ use crate::model::{Filter, LocationFilter, OutputFormat, PeerIpResolution};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RelayRequest<'a> {
-    pub seed: Option<u64>,
+    pub seed: Option<Cow<'a, str>>,
     #[serde(deserialize_with = "crate::model::seconds")]
     pub frequency: Duration,
     pub locations: Option<Filter<Cow<'a, [LocationFilter<'a>]>>>,

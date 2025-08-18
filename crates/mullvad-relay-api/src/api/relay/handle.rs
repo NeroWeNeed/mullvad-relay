@@ -1,4 +1,7 @@
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    hash::Hasher,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use axum::{
     Json,
@@ -26,7 +29,19 @@ pub async fn handle<Client: DefaultApi>(
         .checked_div(request.frequency.as_secs())
         .map_or_else(
             || ChaCha12Rng::from_os_rng(),
-            |seed| ChaCha12Rng::seed_from_u64(seed + request.seed.unwrap_or_default()),
+            |seed| {
+                ChaCha12Rng::seed_from_u64(
+                    seed + request
+                        .seed
+                        .as_ref()
+                        .map(|value| {
+                            let mut hasher = std::hash::DefaultHasher::new();
+                            hasher.write(value.as_bytes());
+                            hasher.finish()
+                        })
+                        .unwrap_or_default(),
+                )
+            },
         );
     let ((((relays, _), _), _), locations) = relays
         .wireguard
