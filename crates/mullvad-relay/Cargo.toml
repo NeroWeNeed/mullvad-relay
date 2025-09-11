@@ -7,7 +7,8 @@ edition = "2024"
 mullvad-client = { workspace = true }
 mullvad-relay-api = { workspace = true }
 axum = { workspace = true }
-tokio = { workspace = true, features = ["rt-multi-thread","signal"] }
+tokio = { workspace = true, features = ["signal"] }
+tokio-util = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 hyper = { workspace = true, features = ["client"] }
 hyper-util = { workspace = true, features = ["client","client-legacy","http2","tokio"] }
@@ -20,3 +21,4 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
+pasetors = { workspace = true }

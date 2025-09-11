@@ -1,0 +1,16 @@
+[package]
+name = "mullvad-relay-cli"
+version.workspace = true
+authors.workspace = true
+description.workspace = true
+readme.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["rt-multi-thread","signal","macros"] }
+mullvad-relay = { workspace = true }
+mullvad-relay-api = { workspace = true }
+pasetors = { workspace = true }
+tokio-util = { workspace = true }

@@ -11,14 +11,10 @@ use mullvad_client::{apis::DefaultApi, models::WireGuardRelay};
 use rand::{Rng, SeedableRng, seq::IndexedRandom};
 use rand_chacha::ChaCha12Rng;
 
-use crate::{
-    error::Error,
-    model::{Filter, RelayRequest, WireguardPeer},
-    mullvad::LocationMap,
-};
+use crate::{error::Error, model::Filter, mullvad::LocationMap};
 
 pub async fn handle<Client: DefaultApi>(
-    request: RelayRequest<'_>,
+    request: crate::model::relay::wireguard::Request<'_>,
     client: &Client,
 ) -> Result<Response, Error> {
     let relays = client.v1_relays_get().await?;
@@ -80,37 +76,17 @@ pub async fn handle<Client: DefaultApi>(
     } else {
         choose_port(port_ranges, &mut rng)?
     };
-    if let Some(allowed_ips) = &request.allowed_ips {
-        Ok(Json(WireguardPeer::from_relay(
-            relay
-                .public_key
-                .as_ref()
-                .ok_or(super::Error::MissingPublicKey)?,
-            request
-                .resolve_endpoint(&relay)
-                .ok_or(super::Error::MissingEndpoint)?,
-            request.preshared_key,
-            allowed_ips.as_ref(),
-            request.persistent_keepalive,
-            port,
-        )?)
-        .into_response())
-    } else {
-        Ok(Json(WireguardPeer::from_relay(
-            relay
-                .public_key
-                .as_ref()
-                .ok_or(super::Error::MissingPublicKey)?,
-            request
-                .resolve_endpoint(&relay)
-                .ok_or(super::Error::MissingEndpoint)?,
-            request.preshared_key,
-            ["0.0.0.0", "::/0"],
-            request.persistent_keepalive,
-            port,
-        )?)
-        .into_response())
-    }
+    Ok(Json(crate::model::relay::wireguard::Response::new(
+        relay
+            .public_key
+            .as_ref()
+            .ok_or(super::Error::MissingPublicKey)?,
+        request
+            .resolve_endpoint(&relay)
+            .ok_or(super::Error::MissingEndpoint)?,
+        port,
+    )?)
+    .into_response())
 }
 fn choose_port<R>(ports: Vec<(u16, u16)>, rng: &mut R) -> Result<u16, Error>
 where
@@ -123,7 +99,7 @@ where
     Ok(port)
 }
 
-impl<'a> RelayRequest<'a> {
+impl<'a> crate::model::relay::wireguard::Request<'a> {
     pub fn filter(&self, relay: &WireGuardRelay, locations: &LocationMap) -> bool {
         if relay.active.is_none_or(|value| !value) {
             return false;

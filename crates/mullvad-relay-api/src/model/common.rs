@@ -14,13 +14,6 @@ where
     let seconds = str.parse::<u64>().map_err(E::custom)?;
     Ok(Duration::from_secs(seconds))
 }
-pub(crate) fn seconds_optional<'de, D, E>(deserializer: D) -> Result<Option<Duration>, D::Error>
-where
-    D: Deserializer<'de, Error = E>,
-    E: de::Error,
-{
-    Option::<FromSeconds>::deserialize(deserializer).map(|value| value.map(|value| value.0))
-}
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]

@@ -6,14 +6,16 @@ use hyper_util::{
     rt::{TokioExecutor, TokioTimer},
 };
 use mullvad_client::apis::{DefaultApiClient, configuration::Configuration};
+use pasetors::{keys::SymmetricKey, version4::V4};
 
 pub type RelayState = AppState<DefaultApiClient<HttpsConnector<HttpConnector>>>;
 
 pub struct AppState<Client> {
     pub client: Arc<Client>,
+    pub key: SymmetricKey<V4>,
 }
 impl AppState<DefaultApiClient<HttpsConnector<HttpConnector>>> {
-    pub fn new() -> Self {
+    pub fn new(key: SymmetricKey<V4>) -> Self {
         let mut configuration = Configuration::with_client(
             Client::builder(TokioExecutor::new())
                 .pool_timer(TokioTimer::new())
@@ -24,6 +26,7 @@ impl AppState<DefaultApiClient<HttpsConnector<HttpConnector>>> {
         let client = DefaultApiClient::new(Arc::new(configuration));
         AppState {
             client: Arc::new(client),
+            key,
         }
     }
 }
@@ -31,6 +34,7 @@ impl<Client> Clone for AppState<Client> {
     fn clone(&self) -> Self {
         Self {
             client: self.client.clone(),
+            key: self.key.clone(),
         }
     }
 }

@@ -30,6 +30,8 @@ pub enum Error {
     ApiEndpointRelay(#[from] api::relay::Error),
     #[error("port is out of range: {0}")]
     PortOutOfRange(u16),
+    #[error("no ports match the provided criteria")]
+    PortUnavailable,
 }
 impl From<mullvad_client::apis::Error> for Error {
     fn from(value: mullvad_client::apis::Error) -> Self {

@@ -1,2 +1,2 @@
-mod request;
-pub use request::*;
+pub mod openvpn;
+pub mod wireguard;

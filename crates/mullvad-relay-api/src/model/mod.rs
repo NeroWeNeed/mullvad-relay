@@ -1,6 +1,3 @@
-mod wireguard;
-pub use wireguard::*;
-mod relay;
-pub use relay::*;
 mod common;
+pub mod relay;
 pub use common::*;
