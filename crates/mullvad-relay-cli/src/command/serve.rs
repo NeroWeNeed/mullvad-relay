@@ -1,7 +1,4 @@
-use std::{
-    net::{IpAddr, Ipv4Addr, SocketAddr},
-    sync::Arc,
-};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use clap::Args;
 use mullvad_relay::{
@@ -44,10 +41,10 @@ impl TryFrom<ServeCommand> for Config {
                 || Ok(SocketAddr::new(DEFAULT_HOST, DEFAULT_PORT)),
                 |value| value.try_into(),
             )?,
-            key: if let Some(key) = value.key {
-                Some(Arc::new(key.to_chacha20()?))
-            } else {
-                None
+            key: {
+                let mut output = Vec::new();
+                value.key.unwrap_or_default().write(&mut output)?;
+                output
             },
         })
     }

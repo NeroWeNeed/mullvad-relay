@@ -1,10 +1,8 @@
-use std::{net::SocketAddr, sync::Arc};
-
-use chacha20::ChaCha20;
+use std::net::SocketAddr;
 
 pub struct Config {
     pub socket: SocketAddr,
-    pub key: Option<Arc<ChaCha20>>,
+    pub key: Vec<u8>,
 }
 
 #[derive(Debug, thiserror::Error)]

@@ -44,7 +44,7 @@ impl<T> CommandAction<T> for Command {
     }
 }
 
-#[derive(Debug, Clone, Args)]
+#[derive(Debug, Clone, Args, Default)]
 #[group(required = false)]
 pub struct EncryptionKey {
     #[arg(long)]

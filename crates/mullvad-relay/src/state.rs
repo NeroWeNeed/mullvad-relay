@@ -1,6 +1,5 @@
 use std::{sync::Arc, time::Duration};
 
-use chacha20::ChaCha20;
 use hyper_tls::HttpsConnector;
 use hyper_util::{
     client::legacy::{Client, connect::HttpConnector},
@@ -8,14 +7,14 @@ use hyper_util::{
 };
 use mullvad_client::apis::{DefaultApiClient, configuration::Configuration};
 
-pub type RelayState = AppState<DefaultApiClient<HttpsConnector<HttpConnector>>>;
+pub type RelayState = AppState<DefaultApiClient<HttpsConnector<HttpConnector>>, Vec<u8>>;
 
-pub struct AppState<Client> {
+pub struct AppState<Client, Key> {
     pub client: Arc<Client>,
-    pub key: Option<Arc<ChaCha20>>,
+    pub key: Arc<Key>,
 }
-impl AppState<DefaultApiClient<HttpsConnector<HttpConnector>>> {
-    pub fn new(key: Option<Arc<ChaCha20>>) -> Self {
+impl<Key> AppState<DefaultApiClient<HttpsConnector<HttpConnector>>, Key> {
+    pub fn new(key: Key) -> Self {
         let mut configuration = Configuration::with_client(
             Client::builder(TokioExecutor::new())
                 .pool_timer(TokioTimer::new())
@@ -26,11 +25,11 @@ impl AppState<DefaultApiClient<HttpsConnector<HttpConnector>>> {
         let client = DefaultApiClient::new(Arc::new(configuration));
         AppState {
             client: Arc::new(client),
-            key,
+            key: Arc::new(key),
         }
     }
 }
-impl<Client> Clone for AppState<Client> {
+impl<Client, Key> Clone for AppState<Client, Key> {
     fn clone(&self) -> Self {
         Self {
             client: self.client.clone(),
