@@ -30,4 +30,4 @@ RUN cargo install --path ./crates/mullvad-relay/ --root .
 
 USER $UID:$GID
 
-CMD ["./bin/mullvad-relay"]
+CMD ["./bin/mullvad-relay","serve"]

@@ -9,6 +9,7 @@ edition.workspace = true
 
 [dependencies]
 mullvad-client = { workspace = true }
+mullvad-relay-commons = { workspace = true }
 axum = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread","signal"] }
 serde = { workspace = true, features = ["derive"] }

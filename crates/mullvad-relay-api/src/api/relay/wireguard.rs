@@ -1,5 +1,6 @@
 use std::{
     hash::Hasher,
+    str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -8,10 +9,11 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use mullvad_client::{apis::DefaultApi, models::WireGuardRelay};
+use mullvad_relay_commons::{Filtered, Location};
 use rand::{Rng, SeedableRng, seq::IndexedRandom};
 use rand_chacha::ChaCha12Rng;
 
-use crate::{error::Error, model::Filter, mullvad::LocationMap};
+use crate::error::Error;
 
 pub async fn handle<Client: DefaultApi>(
     request: crate::model::relay::wireguard::Request<'_>,
@@ -38,7 +40,7 @@ pub async fn handle<Client: DefaultApi>(
                 )
             },
         );
-    let ((((relays, port_ranges), _), _), locations) = relays
+    let (((relays, port_ranges), _), _) = relays
         .wireguard
         .and_then(|value| {
             value
@@ -56,11 +58,10 @@ pub async fn handle<Client: DefaultApi>(
                 .zip(value.ipv4_gateway)
                 .zip(value.ipv6_gateway)
         })
-        .zip(relays.locations)
         .ok_or_else(|| Error::RelaysUnavailable)?;
     let relay = relays
         .into_iter()
-        .filter(|relay| request.filter(relay, &locations))
+        .filter(|relay| request.filter(relay))
         .collect::<Vec<_>>()
         .choose_weighted(&mut rng, |relay| relay.weight.unwrap_or_default())?
         .clone();
@@ -76,6 +77,7 @@ pub async fn handle<Client: DefaultApi>(
     } else {
         choose_port(port_ranges, &mut rng)?
     };
+
     Ok(Json(crate::model::relay::wireguard::Response::new(
         relay
             .public_key
@@ -100,32 +102,25 @@ where
 }
 
 impl<'a> crate::model::relay::wireguard::Request<'a> {
-    pub fn filter(&self, relay: &WireGuardRelay, locations: &LocationMap) -> bool {
+    pub fn filter(&self, relay: &WireGuardRelay) -> bool {
         if relay.active.is_none_or(|value| !value) {
             return false;
         }
 
         if let Some(location_filters) = &self.locations {
-            if let Some((country, city)) = relay
+            if let Some(location) = relay
                 .location
                 .as_ref()
-                .and_then(|value| locations.get(value))
-                .and_then(|value| value.country.as_ref().zip(value.city.as_ref()))
+                .and_then(|location| Location::from_str(&location).ok())
             {
                 match location_filters {
-                    Filter::Blacklist(filters) => {
-                        if !filters.iter().all(|filter| {
-                            filter.country != *country
-                                && filter.city.as_ref().is_none_or(|value| value != city)
-                        }) {
+                    Filtered::Blacklist(filters) => {
+                        if !filters.iter().all(|filter| !filter.matches(&location)) {
                             return false;
                         }
                     }
-                    Filter::Whitelist(filters) => {
-                        if !filters.iter().all(|filter| {
-                            filter.country == *country
-                                && filter.city.as_ref().is_none_or(|value| value == city)
-                        }) {
+                    Filtered::Whitelist(filters) => {
+                        if !filters.iter().all(|filter| filter.matches(&location)) {
                             return false;
                         }
                     }
@@ -137,12 +132,12 @@ impl<'a> crate::model::relay::wireguard::Request<'a> {
         if let Some(provider_filters) = &self.providers {
             if let Some(provider) = relay.provider.as_ref() {
                 match provider_filters {
-                    Filter::Blacklist(filters) => {
+                    Filtered::Blacklist(filters) => {
                         if !filters.iter().all(|filter| filter != provider) {
                             return false;
                         }
                     }
-                    Filter::Whitelist(filters) => {
+                    Filtered::Whitelist(filters) => {
                         if !filters.iter().all(|filter| filter == provider) {
                             return false;
                         }

@@ -1,5 +1,6 @@
 use std::{
     hash::Hasher,
+    str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -8,10 +9,11 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use mullvad_client::{apis::DefaultApi, models::OpenVpnRelay};
+use mullvad_relay_commons::{Filtered, Location, Protocol};
 use rand::{SeedableRng, seq::IndexedRandom};
 use rand_chacha::ChaCha12Rng;
 
-use crate::{error::Error, model::Filter, mullvad::LocationMap};
+use crate::error::Error;
 
 pub async fn handle<Client: DefaultApi>(
     request: crate::model::relay::openvpn::Request<'_>,
@@ -38,36 +40,44 @@ pub async fn handle<Client: DefaultApi>(
                 )
             },
         );
-    let target_protocol = request.protocol.unwrap_or_default();
 
-    let ((relays, ports), locations) =
-        relays
-            .openvpn
-            .and_then(|value| {
-                value.relays.zip(value.ports.map(|ports| {
-                    ports
-                        .into_iter()
-                        .filter_map(|port| {
-                            let (port, protocol) =
-                                port.port.map(|port| port as u16).zip(port.protocol)?;
-                            match target_protocol {
-                                crate::model::relay::openvpn::Protocol::Both => Some(port),
-                                crate::model::relay::openvpn::Protocol::Udp => {
-                                    if protocol == "udp" { Some(port) } else { None }
+    let (relays, ports) = relays
+        .openvpn
+        .and_then(|value| {
+            value.relays.zip(value.ports.map(|ports| {
+                ports
+                    .into_iter()
+                    .filter_map(|port| {
+                        let (port, protocol) =
+                            port.port.map(|port| port as u16).zip(port.protocol)?;
+                        if let Some(target) = request.protocol {
+                            match target {
+                                Protocol::Udp => {
+                                    if protocol == "udp" {
+                                        Some(port)
+                                    } else {
+                                        None
+                                    }
                                 }
-                                crate::model::relay::openvpn::Protocol::Tcp => {
-                                    if protocol == "tcp" { Some(port) } else { None }
+                                Protocol::Tcp => {
+                                    if protocol == "tcp" {
+                                        Some(port)
+                                    } else {
+                                        None
+                                    }
                                 }
                             }
-                        })
-                        .collect::<Vec<_>>()
-                }))
-            })
-            .zip(relays.locations)
-            .ok_or_else(|| Error::RelaysUnavailable)?;
+                        } else {
+                            Some(port)
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            }))
+        })
+        .ok_or_else(|| Error::RelaysUnavailable)?;
     let relay = relays
         .into_iter()
-        .filter(|relay| request.filter(relay, &locations))
+        .filter(|relay| request.filter(relay))
         .collect::<Vec<_>>()
         .choose_weighted(&mut rng, |relay| relay.weight.unwrap_or_default())?
         .clone();
@@ -89,32 +99,25 @@ pub async fn handle<Client: DefaultApi>(
 }
 
 impl<'a> crate::model::relay::openvpn::Request<'a> {
-    pub fn filter(&self, relay: &OpenVpnRelay, locations: &LocationMap) -> bool {
+    pub fn filter(&self, relay: &OpenVpnRelay) -> bool {
         if relay.active.is_none_or(|value| !value) {
             return false;
         }
 
-        if let Some(location_filters) = &self.locations {
-            if let Some((country, city)) = relay
+        if let Some(filters) = &self.locations {
+            if let Some(location) = relay
                 .location
                 .as_ref()
-                .and_then(|value| locations.get(value))
-                .and_then(|value| value.country.as_ref().zip(value.city.as_ref()))
+                .and_then(|location| Location::from_str(&location).ok())
             {
-                match location_filters {
-                    Filter::Blacklist(filters) => {
-                        if !filters.iter().all(|filter| {
-                            filter.country != *country
-                                && filter.city.as_ref().is_none_or(|value| value != city)
-                        }) {
+                match filters {
+                    Filtered::Blacklist(filters) => {
+                        if !filters.iter().all(|filter| !filter.matches(&location)) {
                             return false;
                         }
                     }
-                    Filter::Whitelist(filters) => {
-                        if !filters.iter().all(|filter| {
-                            filter.country == *country
-                                && filter.city.as_ref().is_none_or(|value| value == city)
-                        }) {
+                    Filtered::Whitelist(filters) => {
+                        if !filters.iter().all(|filter| filter.matches(&location)) {
                             return false;
                         }
                     }
@@ -126,12 +129,12 @@ impl<'a> crate::model::relay::openvpn::Request<'a> {
         if let Some(provider_filters) = &self.providers {
             if let Some(provider) = relay.provider.as_ref() {
                 match provider_filters {
-                    Filter::Blacklist(filters) => {
+                    Filtered::Blacklist(filters) => {
                         if !filters.iter().all(|filter| filter != provider) {
                             return false;
                         }
                     }
-                    Filter::Whitelist(filters) => {
+                    Filtered::Whitelist(filters) => {
                         if !filters.iter().all(|filter| filter == provider) {
                             return false;
                         }

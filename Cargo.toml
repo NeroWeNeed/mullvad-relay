@@ -16,6 +16,7 @@ edition = "2024"
 mullvad-client = { path = ".generated/crates/mullvad-client" }
 mullvad-relay-api = { path = "crates/mullvad-relay-api" }
 mullvad-relay = { path = "crates/mullvad-relay" }
+mullvad-relay-commons = { path = "crates/mullvad-relay-commons" }
 axum = "0.8.4"
 tokio = "1.47.1"
 serde =  "1.0" 
@@ -32,4 +33,5 @@ log = "0.4"
 env_logger = "0.11.8"
 clap = "4.5.47"
 tokio-util = "0.7.16"
-pasetors = "0.7.7"
+sha3 = "0.10.8"
+chacha20 = "0.9.1"

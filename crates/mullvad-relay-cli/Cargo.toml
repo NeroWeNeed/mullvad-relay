@@ -12,5 +12,10 @@ clap = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, features = ["rt-multi-thread","signal","macros"] }
 mullvad-relay = { workspace = true }
 mullvad-relay-api = { workspace = true }
-pasetors = { workspace = true }
 tokio-util = { workspace = true }
+mullvad-relay-commons = { workspace = true, features = ["clap"] }
+thiserror = { workspace = true }
+serde_json = { workspace = true }
+chacha20 = { workspace = true }
+rand_chacha = { workspace = true }
+sha3 = { workspace = true }

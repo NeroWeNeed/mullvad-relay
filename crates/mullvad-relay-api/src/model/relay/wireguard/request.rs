@@ -1,19 +1,18 @@
 use std::{borrow::Cow, time::Duration};
 
 use mullvad_client::models::WireGuardRelay;
+use mullvad_relay_commons::{Filtered, Location, PeerIpResolution};
 use serde::{Deserialize, Serialize};
-
-use crate::model::{Filter, LocationFilter, PeerIpResolution};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Request<'a> {
     pub seed: Option<Cow<'a, str>>,
-    #[serde(deserialize_with = "crate::model::seconds")]
+    #[serde(deserialize_with = "mullvad_relay_commons::seconds")]
     pub frequency: Duration,
-    pub locations: Option<Filter<Cow<'a, [LocationFilter<'a>]>>>,
+    pub locations: Option<Filtered<Cow<'a, [Location]>>>,
     pub owned: Option<bool>,
     pub daita: Option<bool>,
-    pub providers: Option<Filter<Cow<'a, [Cow<'a, str>]>>>,
+    pub providers: Option<Filtered<Cow<'a, [Cow<'a, str>]>>>,
     pub ip_resolution: Option<PeerIpResolution>,
     pub port: Option<u16>,
 }

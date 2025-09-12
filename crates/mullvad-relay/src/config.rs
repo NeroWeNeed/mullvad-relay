@@ -1,11 +1,10 @@
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc};
 
-use pasetors::{keys::SymmetricKey, version4::V4};
+use chacha20::ChaCha20;
 
-#[derive(Debug, Clone)]
 pub struct Config {
     pub socket: SocketAddr,
-    pub key: SymmetricKey<V4>,
+    pub key: Option<Arc<ChaCha20>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -14,6 +13,4 @@ pub enum ConfigError {
     Io(#[from] std::io::Error),
     #[error(transparent)]
     AddrParseError(#[from] std::net::AddrParseError),
-    #[error(transparent)]
-    Pasetors(#[from] pasetors::errors::Error),
 }
