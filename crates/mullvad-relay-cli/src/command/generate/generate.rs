@@ -23,7 +23,7 @@ impl<T> CommandAction<T> for GenerateCommand {
 }
 
 #[derive(Debug, Clone, Args, Default)]
-#[group(required = true, multiple = false)]
+#[group(required = false, multiple = false)]
 pub struct FilterLocations {
     #[arg(long, short = 'l')]
     pub include_location: Vec<String>,
@@ -41,7 +41,7 @@ impl Filter<String> for FilterLocations {
 }
 
 #[derive(Debug, Clone, Args, Default)]
-#[group(required = true, multiple = false)]
+#[group(required = false, multiple = false)]
 pub struct FilterProviders {
     #[arg(long, short = 'p')]
     pub include_provider: Vec<String>,
